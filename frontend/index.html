@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DietCode · Voice RAG — HH GOA 2026</title>
+  <meta name="description" content="Voice-enabled multilingual RAG for HH Goa 2026 — ask in any language, or hold the mic." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Imbue:opsz,wght@10..100,400;10..100,500;10..100,700;10..100,800&family=Victor+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-primary: #0B6839;
+      --brand-primary-dark: #084f2b;
+      --brand-accent: #FEE101;
+      --brand-yellow: #F9DC01;
+      --brand-answer: #EDD723;
+      --brand-pink: #E91E8C;
+      --brand-offwhite: #F5F0E8;
+      --brand-white: #FFFFFF;
+      --font-victor: 'Victor Mono', monospace;
+      --font-imbue: 'Imbue', serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-victor);
+      color: var(--brand-white);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ===== SCENE BACKGROUND ===== */
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: var(--brand-primary);
+    }
+    .scene-sunrise {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      animation: hueShift 20s ease-in-out infinite alternate;
+    }
+    @keyframes hueShift {
+      0% { filter: hue-rotate(0deg) brightness(1); }
+      50% { filter: hue-rotate(8deg) brightness(1.05); }
+      100% { filter: hue-rotate(-5deg) brightness(0.98); }
+    }
+    .scene-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(11, 104, 57, 0.15) 0%,
+        rgba(11, 104, 57, 0.35) 40%,
+        rgba(11, 104, 57, 0.6) 70%,
+        rgba(11, 104, 57, 0.92) 100%
+      );
+    }
+    .scene-goa-hindi {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: auto;
+      opacity: 0.35;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+    }
+    .scene-footer-trees {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: auto;
+      opacity: 0.2;
+      filter: blur(1px);
+    }
+
+    /* ===== CONTENT LAYER ===== */
+    .content {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== TOP NAV BAR ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 2.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+      background: rgba(11, 104, 57, 0.3);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .topbar-brand img {
+      height: 44px;
+      width: auto;
+    }
+    .topbar-brand-text {
+      font-family: var(--font-imbue);
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--brand-accent);
+      text-transform: uppercase;
+    }
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .topbar-links a {
+      font-family: var(--font-victor);
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--brand-white);
+      text-transform: uppercase;
+      text-decoration: none;
+      letter-spacing: 0.03em;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .topbar-links a:hover { opacity: 1; }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    /* ===== HERO / TITLE ===== */
+    .hero-title {
+      font-family: var(--font-imbue);
+      font-weight: 800;
+      font-size: clamp(3.5rem, 9vw, 6rem);
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+      animation: rise 0.7s ease both;
+      text-shadow: 0 4px 30px rgba(0,0,0,0.4);
+    }
+    .hero-subtitle {
+      font-family: var(--font-victor);
+      font-weight: 600;
+      font-size: clamp(0.8rem, 1.8vw, 1rem);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-accent);
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: rise 0.7s ease 0.08s both;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+      max-width: 700px;
+      line-height: 1.5;
+    }
+
+    /* ===== LANG STRIP ===== */
+    .lang-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      justify-content: center;
+      margin-top: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+    .lang-strip span {
+      font-family: var(--font-victor);
+      font-weight: 600;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ===== ASK CARD ===== */
+    .ask-card {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), 8px 10px 0 rgba(0,0,0,0.25);
+      backdrop-filter: blur(16px);
+      animation: rise 0.7s ease 0.14s both;
+    }
+    .ask-card textarea {
+      width: 100%;
+      min-height: 5.5rem;
+      resize: vertical;
+      border: 0;
+      outline: none;
+      background: rgba(255,255,255,0.08);
+      color: var(--brand-white);
+      font-family: var(--font-victor);
+      font-size: 1rem;
+      line-height: 1.6;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+    .ask-card textarea::placeholder {
+      color: rgba(255,255,255,0.35);
+    }
+    .ask-card textarea:focus {
+      background: rgba(255,255,255,0.14);
+    }
+    .ask-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .lang-hint {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.45);
+    }
+    .ask-actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      font-family: var(--font-victor);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 0.7rem 1.5rem;
+      transition: all 0.2s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ask {
+      background: var(--brand-accent);
+      color: var(--brand-primary);
+    }
+    .btn-ask:hover:not(:disabled) { background: var(--brand-yellow); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--brand-accent);
+      border: 1.5px solid rgba(254, 225, 1, 0.4);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--brand-accent);
+      background: rgba(254, 225, 1, 0.1);
+    }
+    .btn-mic.recording {
+      background: var(--brand-pink);
+      color: #fff;
+      border-color: transparent;
+      animation: pulse 1.2s ease infinite;
+    }
+
+    /* ===== HINTS ===== */
+    .hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      max-width: 720px;
+      margin-top: 1.2rem;
+      animation: rise 0.7s ease 0.2s both;
+    }
+    .hint-btn {
+      font-family: var(--font-victor);
+      font-weight: 600;
+      font-size: 0.78rem;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      backdrop-filter: blur(4px);
+    }
+    .hint-btn:hover {
+      background: rgba(255,255,255,0.15);
+      color: var(--brand-accent);
+      border-color: rgba(254, 225, 1, 0.3);
+    }
+
+    /* ===== STATUS ===== */
+    .status {
+      max-width: 720px;
+      width: 100%;
+      margin-top: 1rem;
+      min-height: 1.4rem;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    /* ===== RESULT CARD ===== */
+    .result-card {
+      width: 100%;
+      max-width: 720px;
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .result-card.show {
+      opacity: 1;
+      transform: none;
+    }
+    .result-card.refused {
+      border-color: rgba(233, 30, 140, 0.4);
+      background: rgba(233, 30, 140, 0.08);
+    }
+    .result-title {
+      font-family: var(--font-imbue);
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .result-answer {
+      font-family: var(--font-victor);
+      font-weight: 500;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--brand-answer);
+      white-space: pre-wrap;
+    }
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.45);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 700;
+    }
+    .badge.ok { color: var(--brand-accent); }
+    .badge.no { color: var(--brand-pink); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      padding: 1.5rem 2rem 2rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+      background: rgba(11, 104, 57, 0.4);
+    }
+    .footer p {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.4);
+    }
+    .footer a {
+      color: var(--brand-accent);
+      text-decoration: none;
+    }
+    .footer a:hover { text-decoration: underline; }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(233, 30, 140, 0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(233, 30, 140, 0); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .topbar { padding: 1rem 1.2rem; }
+      .topbar-brand-text { font-size: 1.2rem; }
+      .main { padding: 2rem 1rem 3rem; }
+      .ask-row { flex-direction: column; align-items: stretch; }
+      .ask-actions { width: 100%; }
+      .ask-actions .btn { flex: 1; }
+      .scene-goa-hindi { width: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== SCENE BACKGROUND ===== -->
+  <div class="scene">
+    <img class="scene-sunrise" src="https://hhgoa.com/assets/Sun%20rise.png" alt="" />
+    <div class="scene-overlay"></div>
+    <img class="scene-goa-hindi" src="https://hhgoa.com/assets/goa_hindi.svg" alt="" />
+    <img class="scene-footer-trees" src="https://hhgoa.com/assets/footer%20trees.png" alt="" />
+  </div>
+
+  <!-- ===== CONTENT LAYER ===== -->
+  <div class="content">
+    <!-- TOP BAR -->
+    <nav class="topbar">
+      <div class="topbar-brand">
+        <img src="https://hhgoa.com/assets/2-47.svg" alt="2:47 pm" />
+        <span class="topbar-brand-text">DietCode</span>
+      </div>
+      <div class="topbar-links">
+        <a href="https://hhgoa.com/" target="_blank" rel="noopener noreferrer">HH GOA ↗</a>
+        <a href="/health">Health</a>
+        <a href="/docs">API</a>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main">
+      <h1 class="hero-title">DietCode</h1>
+      <p class="hero-subtitle">Voice &amp; text RAG for HH Goa 2026 — ask in any language, or hold the mic.</p>
+      <div class="lang-strip">
+        <span>English</span>
+        <span>हिन्दी</span>
+        <span>বাংলা</span>
+        <span>தமிழ்</span>
+        <span>తెలుగు</span>
+        <span>मराठी</span>
+        <span>ಕನ್ನಡ</span>
+        <span>ગુજરાતી</span>
+        <span>ਪੰਜਾਬੀ</span>
+        <span>മലയാളം</span>
+        <span>+ more</span>
+      </div>
+
+      <!-- ASK CARD -->
+      <section class="ask-card" aria-label="Ask the corpus">
+        <textarea id="q" placeholder="Ask in any language… (English, Hindi, Bengali, Tamil, Telugu, Marathi, Kannada, Gujarati, Punjabi, Malayalam)"></textarea>
+        <div class="ask-row">
+          <span class="lang-hint" id="langHint">Text or voice · Sarvam STT · auto-detects language</span>
+          <div class="ask-actions">
+            <button type="button" class="btn btn-ghost btn-mic" id="mic">🎙 Hold to talk</button>
+            <button type="button" class="btn btn-ask" id="ask">Ask →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HINTS -->
+      <div class="hints" id="hints"></div>
+
+      <!-- STATUS -->
+      <p class="status" id="status" role="status"></p>
+
+      <!-- RESULT -->
+      <section class="result-card" id="result" hidden>
+        <h2 class="result-title" id="resultTitle">Answer</h2>
+        <p class="result-answer" id="answer"></p>
+        <div class="result-meta" id="meta"></div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>
+        Team DietCode · retrieval &lt;200ms target (excl. STT/LLM) ·
+        <a href="/docs">API docs</a> ·
+        <a href="/health">health</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const API = "";
+    const samples = [
+      { text: "What is Goa known for?", lang: "EN" },
+      { text: "गोवा की राजधानी क्या है?", lang: "HI" },
+      { text: "What is Feni?", lang: "EN" },
+      { text: "गोवा में कौन से त्योहार मनाए जाते हैं?", lang: "HI" },
+      { text: "বাংলায় গোয়া সম্পর্কে বলুন", lang: "BN" },
+      { text: "Who invented quantum teleportation coffee?", lang: "EN" },
+      { text: "गोवाचा इतिहास सांगा", lang: "MR" },
+    ];
+
+    const q = document.getElementById("q");
+    const askBtn = document.getElementById("ask");
+    const micBtn = document.getElementById("mic");
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result");
+    const answerEl = document.getElementById("answer");
+    const metaEl = document.getElementById("meta");
+    const titleEl = document.getElementById("resultTitle");
+    const hintsEl = document.getElementById("hints");
+
+    samples.forEach((s) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "hint-btn";
+      b.textContent = `${s.text} [${s.lang}]`;
+      b.onclick = () => { q.value = s.text; ask(); };
+      hintsEl.appendChild(b);
+    });
+
+    function setStatus(t) { statusEl.textContent = t || ""; }
+
+    function showResult(data) {
+      resultEl.hidden = false;
+      resultEl.classList.toggle("refused", !!data.refused);
+      titleEl.textContent = data.refused ? "Refused" : "Answer";
+      answerEl.textContent = data.answer || "";
+      const bits = [];
+      bits.push(`<span class="badge ${data.refused ? "no" : "ok"}">${data.refused ? "⛔ refused" : "✓ answered"}</span>`);
+      if (data.reason) bits.push(`reason: ${data.reason}`);
+      if (data.language) bits.push(`lang: ${data.language}`);
+      if (data.transcript) bits.push(`transcript: ${data.transcript}`);
+      if (data.retrieval_path_ms != null) bits.push(`retrieval ${data.retrieval_path_ms.toFixed(0)}ms`);
+      if (data.full_pipeline_ms != null) bits.push(`full ${data.full_pipeline_ms.toFixed(0)}ms`);
+      if (data.citations?.length) bits.push(`cites: ${data.citations.slice(0, 3).join(", ")}`);
+      metaEl.innerHTML = bits.join(" · ");
+      requestAnimationFrame(() => resultEl.classList.add("show"));
+    }
+
+    async function ask() {
+      const query = q.value.trim();
+      if (!query) { setStatus("Type a question or use the mic."); return; }
+      askBtn.disabled = true;
+      micBtn.disabled = true;
+      setStatus("Retrieving…");
+      resultEl.classList.remove("show");
+      try {
+        const res = await fetch(`${API}/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        showResult(await res.json());
+        setStatus("");
+      } catch (e) {
+        setStatus(String(e.message || e));
+      } finally {
+        askBtn.disabled = false;
+        micBtn.disabled = false;
+      }
+    }
+
+    askBtn.onclick = ask;
+    q.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask();
+    });
+
+    let mediaRecorder = null;
+    let chunks = [];
+
+    async function startRec() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setStatus("Mic not available in this browser.");
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : "audio/webm";
+      mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, { type: mime.split(";")[0] });
+        await sendVoice(blob);
+      };
+      mediaRecorder.start();
+      micBtn.classList.add("recording");
+      micBtn.textContent = "Listening… release";
+      setStatus("Recording — release to send.");
+    }
+
+    function stopRec() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      micBtn.classList.remove("recording");
+      micBtn.textContent = "🎙 Hold to talk";
+    }
+
+    async function sendVoice(blob) {
+      askBtn.disabled = true;
+      micBtn.disabled = true;
+      setStatus("Transcribing with Sarvam…");
+      resultEl.classList.remove("show");
+      const fd = new FormData();
+      fd.append("file", blob, "query.webm");
+      try {
+        const res = await fetch(`${API}/ask/voice`, { method: "POST", body: fd });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        if (data.transcript) q.value = data.transcript;
+        showResult(data);
+        setStatus("");
+      } catch (e) {
+        setStatus(String(e.message || e));
+      } finally {
+        askBtn.disabled = false;
+        micBtn.disabled = false;
+      }
+    }
+
+    micBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      startRec().catch((err) => setStatus(String(err.message || err)));
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
+      micBtn.addEventListener(ev, stopRec);
+    });
+  </script>
+</body>
+</html>
