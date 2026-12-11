@@ -22,6 +22,7 @@ async def _post_batch(client: httpx.AsyncClient, texts: list[str]) -> list[list[
     resp = await client.post(
         settings.embed_url,
         json={"model": settings.embed_model, "input": texts},
+        headers={"Authorization": f"Bearer {settings.embed_api_key}"},
         timeout=_EMBED_TIMEOUT,
     )
     resp.raise_for_status()
@@ -71,6 +72,7 @@ async def _post_query(client: httpx.AsyncClient, text: str) -> list[float]:
     resp = await client.post(
         settings.embed_url,
         json={"model": settings.embed_model, "input": [text]},
+        headers={"Authorization": f"Bearer {settings.embed_api_key}"},
         timeout=_QUERY_TIMEOUT,
     )
     resp.raise_for_status()

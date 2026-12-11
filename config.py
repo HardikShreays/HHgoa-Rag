@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     embed_url: str = "http://13.232.60.251:8001/embeddings"
     embed_model: str = "BAAI/bge-m3"
+    embed_api_key: str = ""
     embed_dim: int = 1024
     embed_batch_size: int = 32
 

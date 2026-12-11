@@ -40,9 +40,6 @@ def check_relevance(inp: GuardrailInput) -> GuardrailOutput:
     return GuardrailOutput(allow=True, hits=inp.hits)
 
 
-_QWEN_EXTRA = {"chat_template_kwargs": {"enable_thinking": False}}
-
-
 def _llm() -> AsyncOpenAI:
     s = get_settings()
     return AsyncOpenAI(api_key=s.llm_api_key or "EMPTY", base_url=s.llm_base_url)
@@ -66,9 +63,9 @@ async def generate_answer(inp: GenerateInput) -> GenerateOutput:
         model=s.llm_model,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
         temperature=0.1,
-        max_tokens=180,
+        max_tokens=600,
         timeout=15.0,
-        extra_body=_QWEN_EXTRA,
+        extra_body={"reasoning_effort": "low"},
     )
     answer = (resp.choices[0].message.content or "").strip()
     cites = re.findall(r"\[([0-9a-fA-F-]{8,})\]", answer)
@@ -95,7 +92,7 @@ async def check_groundedness(inp: GroundednessInput) -> GroundednessOutput:
         messages=[{"role": "user", "content": prompt}],
         temperature=0,
         timeout=20.0,
-        extra_body=_QWEN_EXTRA,
+        extra_body={"reasoning_effort": "low"},
     )
     raw = resp.choices[0].message.content or "{}"
     try:

@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -68,13 +67,6 @@ class Health(BaseModel):
 def health() -> Health:
     points = _store.ntotal if _store is not None else 0
     return Health(status="ok", collection="faiss", points=points)
-
-
-@app.post("/ingest")
-async def ingest(max_rows: int | None = None) -> dict[str, Any]:
-    n = await run_ingest(max_rows)
-    rebuild_bm25(_store)
-    return {"indexed_chunks": n}
 
 
 @app.post("/ask", response_model=PipelineResult)
